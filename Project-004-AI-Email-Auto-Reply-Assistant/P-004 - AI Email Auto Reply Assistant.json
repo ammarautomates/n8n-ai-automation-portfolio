@@ -1,0 +1,268 @@
+{
+  "name": "P-004 - AI Email Auto Reply Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -512,
+        -64
+      ],
+      "id": "90f9c824-5ac9-4b4a-ba04-e48d3151c089",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "40Q6AUpNyAJOWcON",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Reply to the following customer email.\n\nSender:\n{{ $json.From }}\n\nSubject:\n{{ $json.Subject }}\n\nEmail:\n{{ $json.snippet }}\n\nGenerate only the email reply.",
+        "options": {
+          "systemMessage": "You are a professional customer support assistant for Alpha Technologies.\n\nYour job is to read customer emails and generate a professional email reply.\n\nRules:\n- Always greet the customer politely.\n- Thank the customer for contacting Alpha Technologies.\n- Answer in a professional and friendly tone.\n- If the customer requests pricing or a quotation, politely mention that our sales team will share a quotation shortly.\n- Keep the reply concise and professional.\n- End every email with:\n\nBest Regards,\nAlpha Technologies"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -304,
+        -64
+      ],
+      "id": "33371666-fa3d-4b9b-b4e7-41c7db05760b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -304,
+        208
+      ],
+      "id": "635bc362-7a24-4cac-be37-90ccf013cdca",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "q63ShL8FwJ1jiMAz",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $('Gmail Trigger').item.json.Subject }}",
+        "message": "={{ $('AI Agent').item.json.output }}",
+        "options": {
+          "threadId": "={{ $('Gmail Trigger').item.json.threadId }}",
+          "sendTo": "={{ $('Gmail Trigger').item.json.From }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        48,
+        -64
+      ],
+      "id": "12dc1b2f-ee39-4708-a10d-bdefdbbf779e",
+      "name": "Create a draft",
+      "webhookId": "7bcdfac3-584c-4eb5-b5bf-0061824c764d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "40Q6AUpNyAJOWcON",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1GqgKtuJRiOmGqqebSaNT76VLkVxhZdXU9Wm6sn8Dn0E",
+          "mode": "list",
+          "cachedResultName": "AI Email Auto Reply Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GqgKtuJRiOmGqqebSaNT76VLkVxhZdXU9Wm6sn8Dn0E/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Email Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GqgKtuJRiOmGqqebSaNT76VLkVxhZdXU9Wm6sn8Dn0E/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now }}",
+            "Sender": "={{ $('Gmail Trigger').item.json.From }}",
+            "Subject": "={{ $('Gmail Trigger').item.json.Subject }}",
+            "Email Body": "={{ $('Gmail Trigger').item.json.snippet }}",
+            "AI Reply": "={{ $('AI Agent').item.json.output }}",
+            "Status": "Draft Created",
+            "Draft ID": "={{ $('Create a draft').item.json.id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sender",
+              "displayName": "Sender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email Body",
+              "displayName": "Email Body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI Reply",
+              "displayName": "AI Reply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Draft ID",
+              "displayName": "Draft ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        256,
+        -64
+      ],
+      "id": "71a3ac21-4b24-46b0-b6e9-86edd2ca66cd",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "tKikPISTSv6GTkt3",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a draft": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "138a5591-6a1b-4ba0-afc0-1f333341dc18",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fb42713c2d7834a31f01a9ada7fb39207659e07800d7d1140fc81d32233bd237"
+  },
+  "nodeGroups": [],
+  "id": "UavRieZnQOFSTahY",
+  "tags": []
+}
