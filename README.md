@@ -80,9 +80,12 @@ Build production-ready AI automations that save businesses time, reduce manual w
 
 # 📧 Contact
 
-**Ammar Shahzad**
 
-📍 Alpha Technologies
+Ammar Automates
+
+✉️ automatesammar@gmail.com
+
+⭐ More AI Automation Projects Coming Soon
 
 📧 automatesammar@gmail.com
 
