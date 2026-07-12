@@ -85,10 +85,6 @@ Ammar Automates
 
 ✉️ automatesammar@gmail.com
 
-⭐ More AI Automation Projects Coming Soon
-
-📧 automatesammar@gmail.com
-
 ---
 
 ⭐ More AI automation projects coming soon.
